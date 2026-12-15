@@ -1,821 +1,5 @@
 <!DOCTYPE html>
-<html lang="id" class="scroll-smooth dark" style="font-size: 16px;"><head><script data-bard-client-injected="true">(function(firebaseConfig, initialAuthToken, appId) {
-        window.__firebase_config = firebaseConfig;
-        window.__initial_auth_token = initialAuthToken;
-        window.__app_id = appId;
-            })("\n{\n  \"apiKey\": \"AIzaSyCqyCcs2R2e7AegGjvFAwG98wlamtbHvZY\",\n  \"authDomain\": \"bard-frontend.firebaseapp.com\",\n  \"projectId\": \"bard-frontend\",\n  \"storageBucket\": \"bard-frontend.firebasestorage.app\",\n  \"messagingSenderId\": \"175205271074\",\n  \"appId\": \"1:175205271074:web:2b7bd4d34d33bf38e6ec7b\"\n}\n","eyJhbGciOiJSUzI1NiIsImtpZCI6ImU1MzJlZTE3NDhmMzVlYzA5NDhjNzI4ODgzMWYwYjZmZTU3OThhZWIiLCJ0eXAiOiJKV1QifQ.eyJzdWIiOiJmaXJlYmFzZS1hZG1pbnNkay1mYnN2Y0BiYXJkLWZyb250ZW5kLmlhbS5nc2VydmljZWFjY291bnQuY29tIiwiYXVkIjoiaHR0cHM6Ly9pZGVudGl0eXRvb2xraXQuZ29vZ2xlYXBpcy5jb20vZ29vZ2xlLmlkZW50aXR5LmlkZW50aXR5dG9vbGtpdC52MS5JZGVudGl0eVRvb2xraXQiLCJ1aWQiOiIwNTgzODE1ODI1OTU3MTcyMDY2NCIsImlzcyI6ImZpcmViYXNlLWFkbWluc2RrLWZic3ZjQGJhcmQtZnJvbnRlbmQuaWFtLmdzZXJ2aWNlYWNjb3VudC5jb20iLCJjbGFpbXMiOnsiYXBwSWQiOiJjXzBkOGZlZmE2OTMzOWE2MmNfN2IyMzMyNWZfaW5kZXguaHRtbC03MTYifSwiZXhwIjoxNzk3MjMzMzI5LCJpYXQiOjE3OTcyMjk3MjksImFsZyI6IlJTMjU2In0.pgxl-76h3Nly1M4JNswNzpumTQ2_wgZZe7b8cLs_YXe850Y2iS9dyztJ6DtMJQ5m4grPYVeQt8koWDJoJ1XTBMKm9ajOb3tC27z7EbSBk9qj1SVq-3-2_zhx9bn19ZS8SGU4v39Ag-JhCRkXgfVGcrJZoTKotESaY5MrncTZpX4dOB5_j3AdYBMF-fEAhonUXTgq3w-GlE5N5rAUcWX1ENgqHBkAZqbqTsXfZCwgLsH2lftgoZJjhXYUWr760-HP0RkxVfU6chQlb_s5UM_13ZgUxlMWaf80Ru2Vku2cwwpA8kUdk52ydJpq348cPINRUvdxKpgsVXy2UsvGRvBrsA","c_0d8fefa69339a62c_7b23325f_index.html-716")</script><script data-bard-client-injected="true">
-  document.addEventListener('input', (event) => {
-    if (event.target && (event.target.isContentEditable || event.target.hasAttribute('contenteditable'))) {
-      const clonedDoc = document.cloneNode(true);
-      const injectedScripts = clonedDoc.querySelectorAll('[data-bard-client-injected="true"]');
-      injectedScripts.forEach(el => el.remove());
-      window.parent.postMessage({
-        type: 'inlineEdit',
-        html: '<!DOCTYPE html>\n' + clonedDoc.documentElement.outerHTML
-      }, '*');
-    }
-  });
-</script><script data-bard-client-injected="true">(function(){'use strict';window.addEventListener("message",a=>{a.data&&a.data.type==="SUPPLEMENTAL_DATA_UPDATE"&&window.dispatchEvent(new CustomEvent("supplementaldataupdate",{detail:a.data.data}))});}).call(this);
-</script><script data-bard-client-injected="true">(function() {
-  const SCROLL_KEYS = new Set([
-    'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
-    ' ', 'Spacebar', 'PageUp', 'PageDown', 'Home', 'End',
-  ]);
-  const HORIZONTAL_KEYS = new Set(['ArrowLeft', 'ArrowRight']);
-
-  function isTextEntryTarget(target) {
-    if (!target) return false;
-    const tagName = target.tagName;
-    return tagName === 'INPUT' || tagName === 'TEXTAREA' ||
-        tagName === 'SELECT' || target.isContentEditable === true;
-  }
-
-  // An element absorbs the key only if it both overflows on the axis being
-  // scrolled and is configured to scroll on that axis. The cheap dimension
-  // test runs first because getComputedStyle forces a style recalc, and this
-  // runs on every keypress. Each axis is read from its own longhand: the
-  // 'overflow' shorthand serializes as two values when the axes differ, which
-  // is the common 'overflow-x: hidden; overflow-y: auto' pane.
-  function canScroll(node, horizontal) {
-    const overflows = horizontal ? node.scrollWidth > node.clientWidth
-                                 : node.scrollHeight > node.clientHeight;
-    if (!overflows) return false;
-    const style = window.getComputedStyle(node);
-    const overflow = horizontal ? style.overflowX : style.overflowY;
-    return overflow === 'auto' || overflow === 'scroll';
-  }
-
-  // Walks up from the event target so nested scrollers keep their behavior.
-  // <body> is included because pages that pin the root height make it the
-  // scroll container.
-  function hasScrollableAncestor(target, horizontal) {
-    let node = target;
-    while (node && node !== document.documentElement) {
-      if (canScroll(node, horizontal)) return true;
-      node = node.parentElement;
-    }
-    return false;
-  }
-
-  function rootCanScroll(horizontal) {
-    const scroller = document.scrollingElement || document.documentElement;
-    if (!scroller) return false;
-    // Tolerate a pixel of rounding so subpixel layouts do not look scrollable.
-    return horizontal ? scroller.scrollWidth > window.innerWidth + 1
-                      : scroller.scrollHeight > window.innerHeight + 1;
-  }
-
-  window.addEventListener('keydown', function(event) {
-    if (!SCROLL_KEYS.has(event.key)) return;
-    if (event.defaultPrevented) return;
-    // Alt and Meta turn arrows into browser history navigation, and Ctrl is
-    // reserved for shortcuts, so none of them are scroll intent.
-    if (event.altKey || event.metaKey || event.ctrlKey) return;
-
-    const target = event.target;
-    if (isTextEntryTarget(target)) return;
-
-    // Anything that can still absorb the scroll gets to keep it.
-    const horizontal = HORIZONTAL_KEYS.has(event.key);
-    if (rootCanScroll(horizontal)) return;
-    if (hasScrollableAncestor(target, horizontal)) return;
-
-    event.preventDefault();
-  }, {capture: true, passive: false});
-})();</script><script data-bard-client-injected="true">(function() {
-  // Ensure this script is executed only once
-  if (window.firebaseAuthBridgeScriptLoaded) {
-    return;
-  }
-  window.firebaseAuthBridgeScriptLoaded = true;
-
-  let nextTokenPromiseId = 0;
-
-  // Stores { resolve, reject } for ongoing token requests
-  const pendingTokenPromises = {};
-
-  // Listen for messages from the Host Application
-  window.addEventListener('message', function(event) {
-
-    const messageData = event.data;
-
-  if (messageData && messageData.type === 'RESOLVE_NEW_FIREBASE_TOKEN') {
-      const { success, token, error, promiseId } = messageData ?? {};
-      if (pendingTokenPromises[promiseId]) {
-        if (success) {
-          pendingTokenPromises[promiseId].resolve(token);
-        } else {
-          pendingTokenPromises[promiseId].reject(new Error(error || 'Token refresh failed from host.'));
-        }
-        delete pendingTokenPromises[promiseId];
-      }
-    }
-  });
-
-  // Expose a function for the Generated App to request a new Firebase token
-  window.requestNewFirebaseToken = function() {
-    const currentPromiseId = nextTokenPromiseId++;
-    const promise = new Promise((resolve, reject) => {
-      pendingTokenPromises[currentPromiseId] = { resolve, reject };
-    });
-    if (window.parent && window.parent !== window) {
-      window.parent.postMessage({
-        type: 'REQUEST_NEW_FIREBASE_TOKEN',
-        promiseId: currentPromiseId
-      }, '*');
-    } else {
-      pendingTokenPromises[currentPromiseId].reject(new Error('No parent window to request token from.'));
-      delete pendingTokenPromises[currentPromiseId];
-    }
-    return promise;
-  };
-})();</script><script data-bard-client-injected="true">
-let realOriginalGetUserMedia = null;
-if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-  realOriginalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
-}
-
-(function() {
-  if (navigator.mediaDevices && navigator.mediaDevices.__proto__) {
-    try {
-      Object.defineProperty(navigator.mediaDevices.__proto__, 'getUserMedia', {
-        get: function() {
-          return undefined; // Or throw an error
-        },
-        configurable: false
-      });
-    } catch (error) {
-      console.error("Error defining prototype getter:", error);
-    }
-  }
-})();
-
-(function() {
-  const pendingMediaResolvers = {};
-  let nextMediaPromiseId = 0;
-
-  function requestMediaPermissions(constraints) {
-    const mediaPromiseId = nextMediaPromiseId++;
-    const promise = new Promise((resolve, reject) => {
-      pendingMediaResolvers[mediaPromiseId] = (granted) => {
-        delete pendingMediaResolvers[mediaPromiseId];
-        resolve(granted);
-      };
-    });
-
-    window.parent.postMessage({
-      type: 'requestMediaPermission',
-      constraints: constraints,
-      promiseId: mediaPromiseId,
-    }, '*');
-
-    return promise;
-  }
-
-  let originalGetUserMedia = realOriginalGetUserMedia;
-
-  function interceptGetUserMedia() {
-    if (navigator.mediaDevices) {
-      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
-        value: function(constraints) {
-          return requestMediaPermissions(constraints).then((granted) => {
-            if (granted) {
-              if (originalGetUserMedia) {
-                return originalGetUserMedia(constraints);
-              } else {
-                throw new Error("Original getUserMedia not available.");
-              }
-            } else {
-              throw new DOMException('Permission denied', 'NotAllowedError');
-            }
-          });
-        },
-        writable: false,
-        configurable: false
-      });
-    }
-  }
-
-  interceptGetUserMedia();
-
-  const observer = new MutationObserver(function(mutationsList, observer) {
-    for (const mutation of mutationsList) {
-      if (mutation.type === 'reconfigured' && mutation.name === 'getUserMedia' && mutation.object === navigator.mediaDevices) {
-        interceptGetUserMedia();
-      } else if (mutation.type === 'attributes' && mutation.attributeName === 'getUserMedia' && mutation.target === navigator.mediaDevices) {
-        interceptGetUserMedia();
-      } else if (mutation.type === 'childList' && mutation.addedNodes) {
-        mutation.addedNodes.forEach(node => {
-          if (node === navigator.mediaDevices) {
-            interceptGetUserMedia();
-          }
-        });
-      }
-    }
-  });
-
-  function interceptSpeechRecognition() {
-    if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
-      return;
-    }
-
-    const OriginalSpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-
-    const SpeechRecognitionWrapper = function(...args) {
-      const recognizer = new OriginalSpeechRecognition(...args);
-      const originalStart = recognizer.start.bind(recognizer);
-
-      recognizer.start = function() {
-        requestMediaPermissions({ audio: true }).then(granted => {
-          if (granted) {
-            originalStart();
-          } else {
-            const errorEvent = new SpeechRecognitionErrorEvent('error');
-            errorEvent.error = 'not-allowed'; // This is the standard error for permission denial.
-            recognizer.dispatchEvent(errorEvent);
-          }
-        });
-      };
-
-      return recognizer;
-    };
-
-    SpeechRecognitionWrapper.prototype = OriginalSpeechRecognition.prototype;
-    SpeechRecognitionWrapper.prototype.constructor = SpeechRecognitionWrapper;
-
-    if (window.SpeechRecognition) {
-      window.SpeechRecognition = SpeechRecognitionWrapper;
-    }
-    if (window.webkitSpeechRecognition) {
-      window.webkitSpeechRecognition = SpeechRecognitionWrapper;
-    }
-  }
-
-  interceptSpeechRecognition();
-
-  window.addEventListener('message', function(event) {
-    if (event.data) {
-      if (event.data.type === 'resolveMediaPermission') {
-        const { promiseId, granted } = event.data;
-        if (pendingMediaResolvers[promiseId]) {
-          pendingMediaResolvers[promiseId](granted);
-        }
-      }
-    }
-  });
-
-})();</script><script ws-interception-config="{&quot;parentOrigin&quot;:&quot;https://gemini.google.com&quot;,&quot;proxiedDomains&quot;:[]}" data-bard-client-injected="true">(function(){'use strict';var u=typeof Object.defineProperties=="function"?Object.defineProperty:function(b,d,e){if(b==Array.prototype||b==Object.prototype)return b;b[d]=e.value;return b};function v(b){b=["object"==typeof globalThis&&globalThis,b,"object"==typeof window&&window,"object"==typeof self&&self,"object"==typeof global&&global];for(var d=0;d<b.length;++d){var e=b[d];if(e&&e.Math==Math)return e}throw Error("Cannot find global object");}var w=v(this);
-function y(b,d){if(d)a:{var e=w;b=b.split(".");for(var h=0;h<b.length-1;h++){var k=b[h];if(!(k in e))break a;e=e[k]}b=b[b.length-1];h=e[b];d=d(h);d!=h&&d!=null&&u(e,b,{configurable:!0,writable:!0,value:d})}}function z(b){function d(h){return b.next(h)}function e(h){return b.throw(h)}return new Promise(function(h,k){function m(n){n.done?h(n.value):Promise.resolve(n.value).then(d,e).then(m,k)}m(b.next())})}y("globalThis",function(b){return b||w});/*
-
- Copyright The Closure Library Authors.
- SPDX-License-Identifier: Apache-2.0
-*/
-function A(b,d){function e(){}e.prototype=d.prototype;b.i=d.prototype;b.prototype=new e;b.prototype.constructor=b;b.h=function(h,k,m){for(var n=Array(arguments.length-2),p=2;p<arguments.length;p++)n[p-2]=arguments[p];return d.prototype[k].apply(h,n)}};function B(b,d,e="*"){function h(a){if(typeof a==="string")return F.encode(a).buffer;if(a instanceof ArrayBuffer)return a.slice(0);if(ArrayBuffer.isView(a))return a.buffer.slice(a.byteOffset,a.byteOffset+a.byteLength);throw Error("Invalid data type");}function k(a){a=h(a);var f={type:"send",data:new Uint8Array(a)},g;(g=r)==null||g.postMessage(f,[a])}function m(){if(!r)throw Error("Data port not captured yet.");r.onmessage=a=>{if(a.data.type==="message"){a=new MessageEvent("message",{data:G.decode(a.data.data)});
-let f;(f=c.onmessage)==null||f.call(c,a);c.dispatchEvent(a)}}}function n(){if(!t)throw Error("Control port not captured yet.");t.onmessage=a=>{switch(a.data.type){case "open":l=1;var f=new Event("open"),g;(g=c.onopen)==null||g.call(c,f);c.dispatchEvent(f);q.forEach(H=>{k(H)});q=[];break;case "close":g=a.data;l=3;g=new CloseEvent("close",{code:g.code,reason:g.reason,wasClean:g.wasClean});(f=c.onclose)==null||f.call(c,g);c.dispatchEvent(g);break;case "error":l=3;f=new Event("error");let x;(x=c.onerror)==
-null||x.call(c,f);c.dispatchEvent(f)}}}function p(a){return z(function*(){var f=new MessageChannel;t=f.port1;var g=new MessageChannel;r=g.port1;n();m();window.parent.postMessage({type:"websocket_open",portOrdering:["control","data"],url:b,protocols:a||[],connectionId:I},e,[f.port2,g.port2])}())}var c=Reflect.construct(EventTarget,[],new.target);c.CONNECTING=0;c.OPEN=1;c.CLOSING=2;c.CLOSED=3;c.url=b;c.binaryType="arraybuffer";c.protocol="";c.extensions="";var l=0,t=null,r=null,q=[],F=new TextEncoder,
-G=new TextDecoder;c.onopen=null;c.onmessage=null;c.onclose=null;c.onerror=null;Object.defineProperty(c,"readyState",{get:()=>l,enumerable:!0,configurable:!0});Object.defineProperty(c,"bufferedAmount",{get:()=>{var a=0;q.forEach(f=>{a+=typeof f==="string"?f.length:f.byteLength});return a},enumerable:!0,configurable:!0});var I=function(){var a;return((a=globalThis.crypto)==null?0:a.randomUUID)?globalThis.crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,f=>{var g=Math.random()*
-16|0;return(f==="x"?g:g&3|8).toString(16)})}();c.send=a=>{if(l===1)a instanceof Blob?a.arrayBuffer().then(f=>{k(f)}):k(a);else if(l===0)if(typeof a==="string")q.push(a);else if(a instanceof ArrayBuffer||ArrayBuffer.isView(a))q.push(h(a));else throw Error("Sending Blob is not supported before the connection is open.");else console.debug("WebSocket send called in CLOSING or CLOSED state; ignored.")};c.close=(a=1E3,f="")=>{if(l!==2&&l!==3){l=2;a={type:"close",code:a,reason:f,wasClean:a===1E3};var g;
-(g=t)==null||g.postMessage(a)}};Promise.resolve().then(()=>p(d));return c}A(B,EventTarget);var C=document.currentScript,D=C==null?void 0:C.getAttribute("ws-interception-config");if(!D)throw Error("WebSocket Interceptor: Missing ws-interception-config attribute in the script tag.");var E=JSON.parse(D);if(!E.parentOrigin||typeof E.parentOrigin!=="string")throw Error("WebSocket Interceptor: Invalid parentOrigin in ws-interception-config");
-(function(b){var d=Object.getOwnPropertyDescriptor(window,"WebSocket");if(!d||d.writable||d.configurable)d=Object.assign(function(e,h){try{let k=(new URL(e)).hostname;if(b.proxiedDomains.some(m=>k===m||k.endsWith(`.${m}`)))return new B(e,h,b.parentOrigin)}catch(k){throw window.parent.postMessage({type:"websocket_blocked",url:e,reason:"blocked_invalid_url"},b.parentOrigin),new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");}window.parent.postMessage({type:"websocket_blocked",
-url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");},{CONNECTING:0,OPEN:1,CLOSING:2,CLOSED:3}),Object.defineProperty(window,"WebSocket",{value:d,writable:!1,configurable:!1})})({proxiedDomains:E.proxiedDomains||[],parentOrigin:E.parentOrigin});}).call(this);
-</script><script data-bard-client-injected="true">((function(modelInformation) {
-  const originalFetch = window.fetch;
-  // TODO: b/421908508 - Move these out of the script and match all generative AI model calls.
-  let googleLlmBaseApiUrls = [
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':streamGenerateContent',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':generateContent',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predict',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predictLongRunning',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageEditModelName + ':generateContent',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageTransformModelName + ':generateContent',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predict',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predictLongRunning',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.ttsModelName + ':generateContent',
-  ];
-  modelInformation.deprecatedTextModelNames.forEach((modelName) => {
-    googleLlmBaseApiUrls.push(
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
-    );
-  });
-  modelInformation.deprecatedImageModelNames.forEach((modelName) => {
-    googleLlmBaseApiUrls.push(
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predict',
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predictLongRunning',
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
-    );
-  });
-  modelInformation.deprecatedGenerateImageModelNames.forEach((modelName) => {
-    googleLlmBaseApiUrls.push(
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
-    );
-  });
-  modelInformation.deprecatedImageTransformModelNames.forEach((modelName) => {
-    googleLlmBaseApiUrls.push(
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
-    );
-  });
-
-  const pendingFetchResolvers = {};
-  let nextPromiseId = 0;
-
-  function handleStringInput(input, optionsArgument) {
-    const actualUrl = input;
-    const fetchCallArgs = [actualUrl, optionsArgument];
-    const effectiveOptions = optionsArgument || {};
-    const bodyForApiKeyCheck = effectiveOptions.body;
-    const bodyForPostMessage = effectiveOptions.body;
-    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
-  }
-
-  function handleRequestInput(input, optionsArgument) {
-    const actualUrl = input.url;
-    const fetchCallArgs = [input, optionsArgument];
-    const effectiveOptions = { method: input.method, headers: new Headers(input.headers) };
-    let bodyForApiKeyCheck;
-    let bodyForPostMessage;
-
-    if (optionsArgument) {
-      if (optionsArgument.method) effectiveOptions.method = optionsArgument.method;
-      if (optionsArgument.headers) effectiveOptions.headers = new Headers(optionsArgument.headers);
-      if ('body' in optionsArgument) {
-        bodyForApiKeyCheck = optionsArgument.body;
-        bodyForPostMessage = optionsArgument.body;
-      } else {
-        bodyForApiKeyCheck = undefined;
-        bodyForPostMessage = input.body;
-      }
-    } else {
-      bodyForApiKeyCheck = undefined;
-      bodyForPostMessage = input.body;
-    }
-    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
-  }
-
-  window.fetch = function(input, optionsArgument) {
-    let actualUrl;
-    let fetchCallArgs;
-    let effectiveOptions = {};
-    let bodyForApiKeyCheck;
-    let bodyForPostMessage;
-
-    if (typeof input === 'string') {
-      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleStringInput(input, optionsArgument));
-    } else if (input instanceof Request) {
-      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleRequestInput(input, optionsArgument));
-    } else {
-      return originalFetch.apply(window, [input, optionsArgument]);
-    }
-
-    effectiveOptions.method = effectiveOptions.method || 'GET';
-    if (!effectiveOptions.headers) {
-      effectiveOptions.headers = new Headers();
-    }
-
-
-    if (typeof actualUrl === 'string' && googleLlmBaseApiUrls.some((url) => actualUrl.startsWith(url))) {
-      let apiKeyIsNull = true;
-
-      const regex = new RegExp("models/([^:]+)");
-      const modelNameMatch = actualUrl.match(regex);
-      const modelName = modelNameMatch ? modelNameMatch[1] : 'unspecified';
-
-
-      try {
-        const urlObject = new URL(actualUrl);  // Use URL object for robust parsing
-        const apiKeyParam = urlObject.searchParams.get('key');
-        if (apiKeyParam) {
-          apiKeyIsNull = false;
-        }
-      } catch (e) {
-        // Continue checks even if URL parsing fails
-      }
-
-      if (apiKeyIsNull && effectiveOptions.headers) {
-        const h = new Headers(effectiveOptions.headers);
-        const apiKeyHeaderValue = h.get('X-API-Key') || h.get('x-api-key');
-        if (apiKeyHeaderValue) {
-          apiKeyIsNull = false;
-          return originalFetch.apply(window, fetchCallArgs);
-        }
-      }
-
-      if (apiKeyIsNull && effectiveOptions.method && ['POST', 'PUT', 'PATCH'].includes(effectiveOptions.method.toUpperCase()) && typeof bodyForApiKeyCheck === 'string') {
-        try {
-          const bodyData = JSON.parse(bodyForApiKeyCheck);
-          if (bodyData && bodyData.apiKey) {
-            apiKeyIsNull = false;
-            return originalFetch.apply(window, fetchCallArgs);
-          }
-        } catch (e) {
-          // Ignore JSON parsing errors
-        }
-      }
-
-      if(apiKeyIsNull) {
-        const promiseId = nextPromiseId++;
-        const promise = new Promise((resolve) => {
-          pendingFetchResolvers[promiseId] = (resolvedResponse) => {
-            delete pendingFetchResolvers[promiseId];
-            resolve(resolvedResponse);
-          };
-        });
-
-        let serializedBodyForPostMessage;
-        if (typeof bodyForPostMessage === 'string' || bodyForPostMessage == null) {
-            serializedBodyForPostMessage = bodyForPostMessage;
-        } else if (bodyForPostMessage instanceof ReadableStream) {
-            serializedBodyForPostMessage = null;
-        } else {
-            try {
-                serializedBodyForPostMessage = JSON.stringify(bodyForPostMessage);
-            } catch (e) {
-                serializedBodyForPostMessage = null;
-            }
-        }
-
-        const messageOptions = {
-            method: effectiveOptions.method,
-            headers: Object.fromEntries(new Headers(effectiveOptions.headers).entries()),
-            body: serializedBodyForPostMessage
-        };
-
-        window.parent.postMessage({
-          type: 'requestFetch',
-          url: actualUrl,
-          modelName: modelName,
-          options: messageOptions,
-          promiseId: promiseId,
-        }, '*');
-
-        return promise;
-      }
-      return originalFetch.apply(window, fetchCallArgs);
-    }
-    return originalFetch.apply(window, fetchCallArgs);
-  };
-
-  window.addEventListener('message', function(event) {
-    if (event.data && event.data.type === 'resolveFetch') {
-      const { promiseId, response } = event.data;
-      if (pendingFetchResolvers[promiseId]) {
-        try {
-          const reconstructedResponse = new Response(response.body, {
-            status: response.status,
-            statusText: response.statusText,
-            headers: new Headers(response.headers),
-          });
-          pendingFetchResolvers[promiseId](reconstructedResponse);
-        } catch (error) {
-          pendingFetchResolvers[promiseId](new Response(null, { status: 500, statusText: "Interceptor Response Reconstruction Error" }));
-        }
-      }
-    }
-  });
-
-}))({"textModelName":"gemini-3.5-flash-lite","imageModelName":"imagen-4.0-generate-001","imageEditModelName":"gemini-3.1-flash-image","imageTransformModelName":"gemini-3-pro-image","videoModelName":"veo-2.0-generate-001","ttsModelName":"gemini-2.5-flash-preview-tts","deprecatedTextModelNames":["gemini-2.0-flash","gemini-2.5-flash","gemini-2.5-flash-preview-04-17","gemini-2.5-flash-preview-05-20","gemini-2.5-flash-preview-09-2025","gemini-3-flash-preview","gemini-3.8-flash"],"deprecatedImageModelNames":["imagen-3.0-generate-001","imagen-3.0-generate-002"],"deprecatedGenerateImageModelNames":["gemini-2.5-flash-image-preview","gemini-2.5-flash-image","gemini-3.1-flash-image-preview"],"deprecatedImageTransformModelNames":["gemini-3-pro-image-preview-11-2025"]})</script><script data-bard-client-injected="true">(function() {
-  const OVERLAY_SELECTOR =
-    'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="combobox"]';
-
-  function isVisibleOverlay(element) {
-    if (element.closest('[hidden], [aria-hidden="true"], [inert]')) {
-      return false;
-    }
-    if (window.getComputedStyle(element).visibility === 'hidden') {
-      return false;
-    }
-    for (let cur = element; cur; cur = cur.parentElement) {
-      if (window.getComputedStyle(cur).display === 'none') {
-        return false;
-      }
-    }
-    return true;
-  }
-
-  function hasOpenOverlay() {
-    const candidates = document.querySelectorAll(OVERLAY_SELECTOR);
-    for (let i = 0; i < candidates.length; i++) {
-      if (isVisibleOverlay(candidates[i])) {
-        return true;
-      }
-    }
-    try {
-      if (document.querySelector('[popover]:popover-open')) {
-        return true;
-      }
-    } catch (e) {
-      // Ignore engines that do not support :popover-open.
-    }
-    return false;
-  }
-
-  function isNonEmptySearchInput(target) {
-    return (
-      Boolean(target) &&
-      target.tagName === 'INPUT' &&
-      typeof target.type === 'string' &&
-      target.type.toLowerCase() === 'search' &&
-      typeof target.value === 'string' &&
-      target.value.length > 0
-    );
-  }
-
-  function shouldIgnoreEscape(event) {
-    return (
-      event.key !== 'Escape' ||
-      event.altKey ||
-      event.ctrlKey ||
-      event.metaKey ||
-      event.shiftKey ||
-      event.isComposing ||
-      event.repeat ||
-      event.keyCode === 229 ||
-      isNonEmptySearchInput(event.target)
-    );
-  }
-
-  let shouldIgnoreCaptureState = false;
-
-  window.addEventListener(
-    'keydown',
-    function(event) {
-      if (event.key === 'Escape') {
-        shouldIgnoreCaptureState =
-          hasOpenOverlay() || isNonEmptySearchInput(event.target);
-      }
-    },
-    {capture: true},
-  );
-
-  window.addEventListener('keydown', function(event) {
-    if (
-      shouldIgnoreEscape(event) ||
-      event.defaultPrevented ||
-      shouldIgnoreCaptureState
-    ) {
-      return;
-    }
-    const wasBlockedOnCapture = shouldIgnoreCaptureState;
-    queueMicrotask(function() {
-      if (event.defaultPrevented || wasBlockedOnCapture) {
-        return;
-      }
-      if (window.parent && window.parent !== window) {
-        window.parent.postMessage({'type': 'escapeKey'}, '*');
-      }
-    });
-  });
-})();</script><script data-bard-client-injected="true">(function() {
-  function normalizeSlug(str) {
-    try {
-      return str
-        .trim()
-        .toLowerCase()
-        .replace(/[^p{L}p{N}s_-]/gu, '')
-        .replace(/s+/g, '-');
-    } catch (e) {
-      return str
-        .trim()
-        .toLowerCase()
-        .replace(/[^a-z0-9s_-]/g, '')
-        .replace(/s+/g, '-');
-    }
-  }
-
-  function findTargetElement(hash) {
-    if (!hash || hash === '#') {
-      return null;
-    }
-    const rawId = hash.startsWith('#') ? hash.slice(1) : hash;
-    let decodedId = rawId;
-    try {
-      decodedId = decodeURIComponent(rawId);
-    } catch (e) {
-      // Ignore URI malformed errors.
-    }
-
-    // 1. Direct ID match (raw and decoded).
-    let target = document.getElementById(rawId) || document.getElementById(decodedId);
-    if (target) {
-      return target;
-    }
-
-    // 2. Name attribute match (<a name="...">).
-    try {
-      if (typeof CSS !== 'undefined' && CSS.escape) {
-        target =
-          document.querySelector('[name="' + CSS.escape(rawId) + '"]') ||
-          document.querySelector('[name="' + CSS.escape(decodedId) + '"]');
-      } else {
-        const namedElements = document.getElementsByName(rawId);
-        if (namedElements && namedElements.length > 0) {
-          return namedElements[0];
-        }
-      }
-    } catch (e) {
-      // Ignore querySelector syntax errors.
-    }
-    if (target) {
-      return target;
-    }
-
-    // 3. Match heading text by slug (for Markdown TOCs where headings lack explicit IDs).
-    const targetSlug = normalizeSlug(decodedId);
-    if (targetSlug) {
-      for (const heading of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
-        if (normalizeSlug(heading.textContent || '') === targetSlug) {
-          return heading;
-        }
-      }
-    }
-
-    return null;
-  }
-
-  document.addEventListener('click', function(event) {
-    const target = event.target;
-    const anchor = target && typeof target.closest === 'function' ? target.closest('a') : null;
-    if (!anchor) {
-      return;
-    }
-
-    const href = anchor.getAttribute('href');
-    if (
-      !href ||
-      href.trim().toLowerCase().startsWith('javascript:') ||
-      anchor.hasAttribute('download')
-    ) {
-      return;
-    }
-
-    // Check if the link is an in-page hash / anchor link.
-    if (href.startsWith('#')) {
-      event.preventDefault();
-      const targetElement = findTargetElement(href);
-      if (targetElement) {
-        targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
-      }
-      return;
-    }
-
-    // Check if the URL has the same origin/pathname but with a hash.
-    try {
-      const url = new URL(anchor.href, window.location.href);
-      if (
-        url.hash &&
-        url.origin === window.location.origin &&
-        url.pathname === window.location.pathname
-      ) {
-        event.preventDefault();
-        const targetElement = findTargetElement(url.hash);
-        if (targetElement) {
-          targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
-        }
-        return;
-      }
-    } catch (e) {
-      // Fall through if URL parsing fails.
-    }
-
-    // For all external or full navigation links, prevent iframe-level navigation
-    // (which breaks in AGSA WebView or sandboxed iframes) and ensure they open
-    // safely in a new tab/window.
-    if (anchor.target !== '_blank') {
-      event.preventDefault();
-      window.open(anchor.href, '_blank', 'noopener,noreferrer');
-    }
-  }, {capture: true});
-})();</script><script data-bard-client-injected="true">(function(){'use strict';function a(){window.parent.postMessage({type:"interaction"},"*")}window.addEventListener("click",a,{capture:!0,passive:!0});window.addEventListener("touchstart",a,{capture:!0,passive:!0});window.addEventListener("keydown",a,{capture:!0,passive:!0});}).call(this);
-</script><script data-bard-client-injected="true">(function() {
-  const originalConsoleLog = console.log;
-  const originalConsoleError = console.error;
-
-    /**
-   * Normalizes an error event or a promise rejection reason into a structured error object.
-   * @param {*} errorEventOrReason The error object or reason.
-   * @return {object} Structured error data { message, name, stack }.
-   */
-  function getErrorObject(errorEventOrReason) {
-    if (errorEventOrReason instanceof Error) {
-      return {
-        message: errorEventOrReason.message,
-        name: errorEventOrReason.name,
-        stack: errorEventOrReason.stack,
-      };
-    }
-    // Fallback for non-Error objects.
-    try {
-      return {
-        message: JSON.stringify(errorEventOrReason),
-        name: 'UnknownErrorType',
-        stack: null,
-      };
-    } catch (e) {
-      return {
-        message: String(errorEventOrReason),
-        name: 'UnknownErrorTypeNonStringifiable',
-        stack: null,
-      };
-    }
-  }
-
-  /**
-   * Converts an array of arguments (from log/error) into a single string.
-   * Handles Error objects specially to include their message and stack.
-   * @param {Array<*>} args - Arguments passed to console methods.
-   * @return {string} A string representation of the arguments.
-   */
-  function stringifyArgs(args) {
-    return args
-      .map((arg) => {
-        if (arg instanceof Error) {
-          const {message, stack} = arg;
-          return `Error: ${message}${stack ? ('\nStack: ' + stack) : ''}`;
-        }
-        if (typeof arg === 'object' && arg !== null) {
-          try {
-            return JSON.stringify(arg);
-          } catch (error) {
-            return '[Circular Object]';
-          }
-        } else {
-          return String(arg);
-        }
-      })
-      .join(' ');
-  }
-
-  console.log = function(...args) {
-    const logString = stringifyArgs(args);
-    window.parent.postMessage({ type: 'log', message: logString }, '*');
-    originalConsoleLog.apply(console, args);
-  };
-
-  console.error = function(...args) {
-    let errorData;
-    if (args.length > 0 && args[0] instanceof Error) {
-      const err = args[0];
-      // If the first arg is an Error, capture its details.
-      errorData = {
-        type: 'error',
-        source: 'CONSOLE_ERROR',
-        ...getErrorObject(err),
-        rawArgsString: stringifyArgs(args.slice(1)),
-        timestamp: new Date().toISOString(),
-      };
-    } else {
-      // If not an Error object, treat all args as a general error message.
-      errorData = {
-        type: 'error',
-        source: 'CONSOLE_ERROR',
-        message: stringifyArgs(args),
-        name: 'ConsoleLoggedError',
-        stack: null,
-        timestamp: new Date().toISOString(),
-      };
-    }
-    window.parent.postMessage(errorData, '*');
-    originalConsoleError.apply(console, args);
-  };
-
-  // Listen for global unhandled synchronous errors.
-  window.addEventListener('error', function(event) {
-    const errorDetails = event.error ? getErrorObject(event.error) : {
-      message: event.message,
-      name: 'GlobalError',
-      stack: null,
-      filename: event.filename,
-      lineno: event.lineno,
-      colno: event.colno,
-    };
-
-    window.parent.postMessage({
-      type: 'error',
-      source: 'global',
-      ...errorDetails,
-      message: errorDetails.message || event.message,
-      timestamp: new Date().toISOString(),
-    }, '*');
-  });
-
-  // Listen for unhandled promise rejections (asynchronous errors).
-  window.addEventListener('unhandledrejection', function(event) {
-    const errorDetails = getErrorObject(event.reason);
-
-    window.parent.postMessage({
-      type: 'error',
-      source: 'unhandledrejection',
-      ...errorDetails,
-      message: errorDetails.message || 'Unhandled Promise Rejection',
-      timestamp: new Date().toISOString(),
-    }, '*');
-  });
-
-})();</script>
-  <meta charset="UTF-8">
+<html lang="id" class="scroll-smooth dark" style="font-size: 16px;"><head><meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
   <title>QC Owner Dashboard — NPK Nitrate Plant (CV / EL / ME)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -911,7 +95,7 @@ function readSheetAsObjects(ss, name, headers) {
   const cols = values[0];
   return values.slice(1).map(row =&gt; {
     const obj = {};
-    cols.forEach((c, idx) =&gt; { obj[c] = row[idx] !== undefined ? String(row[idx]) : ''; });
+    cols.forEach((c, idx) =&gt; { const v = row[idx]; obj[c] = v instanceof Date ? Utilities.formatDate(v, ss.getSpreadsheetTimeZone(), 'dd/MM/yyyy') : (v !== undefined ? String(v) : ''); });
     return obj;
   });
 }
@@ -1062,13 +246,16 @@ function doPost(e) {
 
         <!-- Navigation Tabs -->
         <nav class="flex items-center bg-navy-950/80 dark:bg-slate-950 p-1 rounded-xl border border-white/10 dark:border-slate-800 overflow-x-auto max-w-full">
-          <button id="tabBtnSummary" onclick="switchTab('summary')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition whitespace-nowrap text-slate-300 hover:text-white">
+          <button id="tabBtnSummary" onclick="switchTab('summary')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition whitespace-nowrap bg-blue-600 text-white shadow-sm">
             Ringkasan &amp; Grafik KPI
+          </button>
+          <button id="tabBtnRekap" onclick="switchTab('rekap')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition whitespace-nowrap text-slate-300 hover:text-white">
+            Rekap Harian (<span id="tabCountRekap" class="tabular-nums">0</span>)
           </button>
           <button id="tabBtnRfi" onclick="switchTab('rfi')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition whitespace-nowrap text-slate-300 hover:text-white">
             RFI Daily (<span id="tabCountRfi" class="tabular-nums">418</span>)
           </button>
-          <button id="tabBtnTemuan" onclick="switchTab('temuan')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition whitespace-nowrap bg-blue-600 text-white shadow-sm">
+          <button id="tabBtnTemuan" onclick="switchTab('temuan')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition whitespace-nowrap text-slate-300 hover:text-white">
             Data Temuan &amp; Punch List (<span id="tabCountTemuan" class="tabular-nums">47</span>)
           </button>
         </nav>
@@ -1240,7 +427,7 @@ function doPost(e) {
     </section>
 
     <!-- TAB 1: RINGKASAN & GRAFIK KPI -->
-    <section id="viewSummary" class="space-y-5 hidden">
+    <section id="viewSummary" class="space-y-5">
       <!-- Discipline Breakdown Row -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 transition-colors">
@@ -6030,7 +5217,7 @@ DOne MH-04 8/12/2026</td>
     </section>
 
     <!-- TAB 3: DATA TEMUAN & PUNCH LIST -->
-    <section id="viewTemuan" class="space-y-4">
+    <section id="viewTemuan" class="space-y-4 hidden">
       <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden transition-colors">
         <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3 bg-slate-50/70 dark:bg-slate-800/40">
           <div>
@@ -7061,6 +6248,117 @@ DOne MH-04 8/12/2026</td>
         </div>
       </div>
     </section>
+
+    <!-- TAB 4: REKAP PEKERJAAN HARIAN -->
+    <section id="viewRekap" class="hidden space-y-4">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-4">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-sm font-bold text-slate-800 dark:text-slate-100">Rekap Pekerjaan Harian (Per Tanggal Entri)</h2>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Menampilkan rekap pekerjaan berdasarkan tanggal entri pada kolom <code class="px-1 py-0.5 rounded bg-slate-100 dark:bg-slate-800">Date</code> (RFI) dan <code class="px-1 py-0.5 rounded bg-slate-100 dark:bg-slate-800">Tgl Temuan</code> (Data Temuan).</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="flex items-center bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl overflow-hidden">
+              <button onclick="shiftRekapDate(-1)" title="Hari Sebelumnya" class="px-2.5 py-1.5 text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">‹</button>
+              <input id="rekapDateInput" type="date" onchange="onRekapDateChange(this.value)" class="bg-transparent px-2 py-1.5 text-xs font-semibold text-slate-800 dark:text-slate-100 outline-none tabular-nums">
+              <button onclick="shiftRekapDate(1)" title="Hari Berikutnya" class="px-2.5 py-1.5 text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">›</button>
+            </div>
+            <button onclick="setRekapDateToday()" class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition shadow-sm">Hari Ini</button>
+            <button onclick="setRekapDateLatest()" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 text-xs font-semibold transition">Tanggal Terbaru Data</button>
+            <button onclick="copyRekapWhatsapp()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition shadow-sm">Salin Rekap WA</button>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 mt-3 pt-3 border-t border-slate-100 dark:border-slate-800">
+          <div class="flex flex-wrap items-center gap-1.5" id="rekapModePills">
+            <button onclick="setRekapMode('all')" data-rekap-mode="all" class="px-3 py-1 rounded-lg text-[11px] font-semibold bg-blue-600 text-white transition">Semua Entri</button>
+            <button onclick="setRekapMode('done')" data-rekap-mode="done" class="px-3 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">RFI Done</button>
+            <button onclick="setRekapMode('open')" data-rekap-mode="open" class="px-3 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">RFI Progress / Delay</button>
+            <button onclick="setRekapMode('temuan')" data-rekap-mode="temuan" class="px-3 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">Data Temuan</button>
+          </div>
+          <div id="rekapSelectedDateBadge" class="text-[11px] font-semibold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 px-2.5 py-1 rounded-lg tabular-nums">Tanggal Entri: -</div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">RFI Masuk (Tgl Entri)</div>
+          <div class="flex items-baseline justify-between mt-1.5">
+            <span id="rekapKpiRfiEntry" class="text-2xl font-extrabold text-blue-600 dark:text-blue-400 tabular-nums">0</span>
+            <span id="rekapKpiRfiEntryDisc" class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">CV: 0 • EL: 0 • ME: 0</span>
+          </div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-emerald-200 dark:border-emerald-900/60 p-4 shadow-sm">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">RFI Done</div>
+          <div class="flex items-baseline justify-between mt-1.5">
+            <span id="rekapKpiRfiDone" class="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 tabular-nums">0</span>
+            <span id="rekapKpiRfiDonePct" class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">0% dari entri</span>
+          </div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-indigo-200 dark:border-indigo-900/60 p-4 shadow-sm">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-400">RFI Progress / Delay</div>
+          <div class="flex items-baseline justify-between mt-1.5">
+            <span id="rekapKpiRfiOpen" class="text-2xl font-extrabold text-indigo-600 dark:text-indigo-400 tabular-nums">0</span>
+            <span id="rekapKpiRfiOpenSub" class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Prog: 0 • Delay: 0</span>
+          </div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-amber-200 dark:border-amber-900/60 p-4 shadow-sm">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">Temuan Masuk (Tgl Temuan)</div>
+          <div class="flex items-baseline justify-between mt-1.5">
+            <span id="rekapKpiTemuanTotal" class="text-2xl font-extrabold text-amber-600 dark:text-amber-400 tabular-nums">0</span>
+            <span id="rekapKpiTemuanSub" class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Open: 0 • Closed: 0</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+        <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">Ringkasan per Subkontraktor / Kategori</h3>
+          <span id="rekapSubconCountHint" class="text-[11px] text-slate-500 dark:text-slate-400">0 entitas aktif</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead class="bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-700 text-[11px] uppercase text-slate-600 dark:text-slate-300">
+              <tr>
+                <th class="py-2 px-3">Subkontraktor / Kategori</th>
+                <th class="py-2 px-3 text-center">RFI Masuk</th>
+                <th class="py-2 px-3 text-center">RFI Done</th>
+                <th class="py-2 px-3 text-center">Progress / Blank</th>
+                <th class="py-2 px-3 text-center">Delay</th>
+                <th class="py-2 px-3 text-center">Temuan Masuk</th>
+              </tr>
+            </thead>
+            <tbody id="rekapSubconBody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+        <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">Detail Pekerjaan pada Tanggal Entri Terpilih</h3>
+          <span id="rekapDetailCountHint" class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">0 item</span>
+        </div>
+        <div class="overflow-x-auto max-h-[600px] overflow-y-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead class="bg-slate-50 dark:bg-slate-800/95 border-b border-slate-200 dark:border-slate-700 text-[11px] uppercase text-slate-600 dark:text-slate-300 sticky top-0 z-10">
+              <tr>
+                <th class="py-2.5 px-3 w-10 text-center">No</th>
+                <th class="py-2.5 px-3">Tipe</th>
+                <th class="py-2.5 px-3">Disiplin</th>
+                <th class="py-2.5 px-3">Ref / No</th>
+                <th class="py-2.5 px-3">Subkon / Jenis</th>
+                <th class="py-2.5 px-3">Area &amp; Lokasi</th>
+                <th class="py-2.5 px-3 min-w-[220px]">Uraian Pekerjaan / Temuan</th>
+                <th class="py-2.5 px-3">Status</th>
+                <th class="py-2.5 px-3">Tgl Entri</th>
+                <th class="py-2.5 px-3 min-w-[200px]">Catatan / Notes</th>
+              </tr>
+            </thead>
+            <tbody id="rekapDetailBody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
   </main>
 
   <!-- MODAL TAMBAH RFI -->
@@ -7539,8 +6837,8 @@ const SYNC_URL_INITIAL = "https://script.google.com/macros/s/AKfycbzel5Fci3R3xA4
         state.rfi = JSON.parse(JSON.stringify(RFI_INITIAL));
         state.temuan = JSON.parse(JSON.stringify(TEMUAN_INITIAL));
       }
-      state.rfi.forEach(r => { r.discipline = normalizeDiscipline(r.discipline, r.rfiNo); });
-      state.temuan = state.temuan.map(migrateTemuanRecord);
+      state.rfi.forEach(r => { r.discipline = normalizeDiscipline(r.discipline, r.rfiNo); r.date = formatDisplayDate(r.date); });
+      state.temuan = state.temuan.map(t => { const m = migrateTemuanRecord(t); m.tgl_temuan = formatDisplayDate(m.tgl_temuan); m.tgl_perbaikan = formatDisplayDate(m.tgl_perbaikan); return m; });
       normalizeStaticFindingNumbers();
     }
 
@@ -7617,9 +6915,24 @@ const SYNC_URL_INITIAL = "https://script.google.com/macros/s/AKfycbzel5Fci3R3xA4
     function formatDisplayDate(raw) {
       if (!raw) return '-';
       const s = String(raw).trim();
+      if (!s || s === '-') return '-';
       if (/^\d{2}\/\d{2}\/\d{4}$/.test(s)) return s;
-      const m1 = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
-      return m1 ? `${m1[1].padStart(2, '0')}/${m1[2].padStart(2, '0')}/${m1[3]}` : s;
+      const m1 = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+      if (m1) return `${m1[1].padStart(2, '0')}/${m1[2].padStart(2, '0')}/${m1[3]}`;
+      const mIso = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:$|T|\s)/);
+      if (mIso) return `${mIso[3].padStart(2, '0')}/${mIso[2].padStart(2, '0')}/${mIso[1]}`;
+      // Handle JS Date.toString() e.g. "Tue Dec 15 2026 00:00:00 GMT+0700 (Waktu Indochina)"
+      const mJs = s.match(/^[A-Za-z]{3}\s+([A-Za-z]{3})\s+(\d{1,2})\s+(\d{4})\b/);
+      if (mJs) {
+        const months = { jan:'01', feb:'02', mar:'03', apr:'04', may:'05', jun:'06', jul:'07', aug:'08', sep:'09', oct:'10', nov:'11', dec:'12' };
+        const mm = months[mJs[1].toLowerCase()];
+        if (mm) return `${mJs[2].padStart(2, '0')}/${mm}/${mJs[3]}`;
+      }
+      const parsed = new Date(s);
+      if (!isNaN(parsed.getTime())) {
+        return `${String(parsed.getDate()).padStart(2, '0')}/${String(parsed.getMonth() + 1).padStart(2, '0')}/${parsed.getFullYear()}`;
+      }
+      return s;
     }
     function parseDateToComparable(raw) {
       const m = formatDisplayDate(raw).match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
@@ -7634,8 +6947,8 @@ const SYNC_URL_INITIAL = "https://script.google.com/macros/s/AKfycbzel5Fci3R3xA4
 
     function switchTab(tab) {
       activeTab = tab;
-      const views = { summary: 'viewSummary', rfi: 'viewRfi', temuan: 'viewTemuan' };
-      const btns = { summary: 'tabBtnSummary', rfi: 'tabBtnRfi', temuan: 'tabBtnTemuan' };
+      const views = { summary: 'viewSummary', rekap: 'viewRekap', rfi: 'viewRfi', temuan: 'viewTemuan' };
+      const btns = { summary: 'tabBtnSummary', rekap: 'tabBtnRekap', rfi: 'tabBtnRfi', temuan: 'tabBtnTemuan' };
       Object.keys(views).forEach(k => {
         document.getElementById(views[k]).classList.toggle('hidden', k !== tab);
         document.getElementById(btns[k]).className = k === tab
@@ -8055,6 +7368,246 @@ const SYNC_URL_INITIAL = "https://script.google.com/macros/s/AKfycbzel5Fci3R3xA4
       return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold border whitespace-nowrap ${map[st]||'bg-slate-100 text-slate-700'}">${escapeHtml(st)}</span>`;
     }
 
+
+    /* ================= REKAP HARIAN (PER TANGGAL ENTRI) ================= */
+    let rekapSelectedDate = '';
+    let rekapMode = 'all';
+
+    function getTodayDDMMYYYY() {
+      const now = new Date();
+      const d = String(now.getDate()).padStart(2, '0');
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const y = now.getFullYear();
+      return `${d}/${m}/${y}`;
+    }
+
+    function ddmmyyyyToIso(ddmmyyyy) {
+      const m = formatDisplayDate(ddmmyyyy).match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+      return m ? `${m[3]}-${m[2]}-${m[1]}` : '';
+    }
+
+    function isoToDdmmyyyy(iso) {
+      const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      return m ? `${m[3]}/${m[2]}/${m[1]}` : '';
+    }
+
+    function getLatestDataDate() {
+      let bestTs = 0, bestStr = '';
+      const consider = (dStr) => {
+        const norm = formatDisplayDate(dStr);
+        const ts = parseDateToComparable(norm);
+        if (ts > bestTs) { bestTs = ts; bestStr = norm; }
+      };
+      state.rfi.forEach(r => consider(r.date));
+      state.temuan.forEach(t => consider(t.tgl_temuan));
+      return bestStr || getTodayDDMMYYYY();
+    }
+
+    function ensureRekapDateInitialized() {
+      if (!rekapSelectedDate) {
+        const today = getTodayDDMMYYYY();
+        const hasToday = state.rfi.some(r => formatDisplayDate(r.date) === today)
+          || state.temuan.some(t => formatDisplayDate(t.tgl_temuan) === today);
+        rekapSelectedDate = hasToday ? today : getLatestDataDate();
+      }
+      const inp = document.getElementById('rekapDateInput');
+      if (inp) inp.value = ddmmyyyyToIso(rekapSelectedDate);
+    }
+
+    function onRekapDateChange(isoVal) {
+      const converted = isoToDdmmyyyy(isoVal);
+      if (converted) {
+        rekapSelectedDate = converted;
+        renderRekapHarian();
+      }
+    }
+
+    function shiftRekapDate(deltaDays) {
+      ensureRekapDateInitialized();
+      const iso = ddmmyyyyToIso(rekapSelectedDate);
+      if (!iso) return;
+      const dt = new Date(`${iso}T12:00:00`);
+      dt.setDate(dt.getDate() + deltaDays);
+      const d = String(dt.getDate()).padStart(2, '0');
+      const m = String(dt.getMonth() + 1).padStart(2, '0');
+      const y = dt.getFullYear();
+      rekapSelectedDate = `${d}/${m}/${y}`;
+      renderRekapHarian();
+    }
+
+    function setRekapDateToday() {
+      rekapSelectedDate = getTodayDDMMYYYY();
+      renderRekapHarian();
+    }
+
+    function setRekapDateLatest() {
+      rekapSelectedDate = getLatestDataDate();
+      renderRekapHarian();
+    }
+
+    function setRekapMode(mode) {
+      rekapMode = mode;
+      document.querySelectorAll('#rekapModePills button').forEach(btn => {
+        const isActive = btn.getAttribute('data-rekap-mode') === mode;
+        btn.className = isActive
+          ? 'px-3 py-1 rounded-lg text-[11px] font-semibold bg-blue-600 text-white transition'
+          : 'px-3 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition';
+      });
+      renderRekapHarian();
+    }
+
+    function buildRekapDataForDate(targetDate) {
+      const rfiList = getFilteredRfi();
+      const temuanList = getFilteredTemuan();
+      const items = [];
+
+      rfiList.forEach(r => {
+        if (formatDisplayDate(r.date) !== targetDate) return;
+        const stNorm = normalizeRfiStatus(r.status);
+        items.push({
+          type: 'RFI',
+          discipline: normalizeDiscipline(r.discipline, r.rfiNo),
+          refNo: r.rfiNo || '-',
+          subcon: r.subcon || 'Lainnya',
+          areaLoc: r.area || '-',
+          desc: r.item || '-',
+          statusHtml: getStatusBadgeHtml(r.status, 'rfi'),
+          statusPlain: stNorm,
+          entryDate: formatDisplayDate(r.date),
+          notes: r.notes || '-'
+        });
+      });
+
+      temuanList.forEach(t => {
+        if (formatDisplayDate(t.tgl_temuan) !== targetDate) return;
+        const stNorm = normalizeTemuanStatus(t.status);
+        items.push({
+          type: 'Temuan',
+          discipline: normalizeDiscipline(t.discipline),
+          refNo: `#${t.no || '-'}`,
+          subcon: t.jenis || 'Temuan',
+          areaLoc: [t.area, t.grid, t.elevasi].filter(v => v && v !== '-').join(' • ') || '-',
+          desc: t.temuan || '-',
+          statusHtml: getStatusBadgeHtml(t.status, 'temuan'),
+          statusPlain: stNorm,
+          entryDate: formatDisplayDate(t.tgl_temuan),
+          notes: [t.tindakan && t.tindakan !== '-' ? `Tindakan: ${t.tindakan}` : '', t.catatan && t.catatan !== '-' ? t.catatan : ''].filter(Boolean).join(' | ') || '-'
+        });
+      });
+
+      return items;
+    }
+
+    function renderRekapHarian() {
+      ensureRekapDateInitialized();
+      const targetDate = rekapSelectedDate;
+      const allItems = buildRekapDataForDate(targetDate);
+
+      document.getElementById('tabCountRekap').textContent = allItems.length;
+      const badge = document.getElementById('rekapSelectedDateBadge');
+      if (badge) badge.textContent = `Tanggal Entri: ${targetDate} (${allItems.length} item)`;
+
+      const rfiItems = allItems.filter(x => x.type === 'RFI');
+      const temuanItems = allItems.filter(x => x.type === 'Temuan');
+      const rfiDone = rfiItems.filter(x => x.statusPlain === 'Done');
+      const rfiProgBlank = rfiItems.filter(x => x.statusPlain === 'On Progress' || x.statusPlain === 'Blank');
+      const rfiDelay = rfiItems.filter(x => x.statusPlain === 'Delay');
+      const tmnClosed = temuanItems.filter(x => x.statusPlain.startsWith('Sudah'));
+      const tmnOpen = temuanItems.length - tmnClosed.length;
+
+      document.getElementById('rekapKpiRfiEntry').textContent = rfiItems.length;
+      document.getElementById('rekapKpiRfiEntryDisc').textContent = `CV: ${rfiItems.filter(x=>x.discipline==='CV').length} • EL: ${rfiItems.filter(x=>x.discipline==='EL').length} • ME: ${rfiItems.filter(x=>x.discipline==='ME').length}`;
+      document.getElementById('rekapKpiRfiDone').textContent = rfiDone.length;
+      document.getElementById('rekapKpiRfiDonePct').textContent = rfiItems.length ? `${Math.round(rfiDone.length / rfiItems.length * 100)}% dari entri` : '0% dari entri';
+      document.getElementById('rekapKpiRfiOpen').textContent = rfiProgBlank.length + rfiDelay.length;
+      document.getElementById('rekapKpiRfiOpenSub').textContent = `Prog/Blank: ${rfiProgBlank.length} • Delay: ${rfiDelay.length}`;
+      document.getElementById('rekapKpiTemuanTotal').textContent = temuanItems.length;
+      document.getElementById('rekapKpiTemuanSub').textContent = `Open: ${tmnOpen} • Closed: ${tmnClosed.length}`;
+
+      const subMap = {};
+      allItems.forEach(item => {
+        const key = item.subcon || 'Lainnya';
+        if (!subMap[key]) subMap[key] = { name: key, rfiEntry: 0, rfiDone: 0, rfiProg: 0, rfiDelay: 0, tmnNew: 0 };
+        if (item.type === 'RFI') {
+          subMap[key].rfiEntry++;
+          if (item.statusPlain === 'Done') subMap[key].rfiDone++;
+          else if (item.statusPlain === 'Delay') subMap[key].rfiDelay++;
+          else subMap[key].rfiProg++;
+        } else {
+          subMap[key].tmnNew++;
+        }
+      });
+      const subRows = Object.values(subMap).sort((a, b) => (b.rfiEntry + b.tmnNew) - (a.rfiEntry + a.tmnNew));
+      document.getElementById('rekapSubconCountHint').textContent = `${subRows.length} entitas aktif`;
+      document.getElementById('rekapSubconBody').innerHTML = !subRows.length
+        ? `<tr><td colspan="6" class="py-6 text-center text-slate-400 text-xs">Tidak ada entri pada tanggal ${escapeHtml(targetDate)}.</td></tr>`
+        : subRows.map(s => `<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50">
+            <td class="py-2 px-3 font-semibold text-slate-800 dark:text-slate-100">${escapeHtml(s.name)}</td>
+            <td class="py-2 px-3 text-center tabular-nums font-bold text-blue-600 dark:text-blue-400">${s.rfiEntry}</td>
+            <td class="py-2 px-3 text-center tabular-nums font-bold text-emerald-600 dark:text-emerald-400">${s.rfiDone}</td>
+            <td class="py-2 px-3 text-center tabular-nums font-bold text-indigo-600 dark:text-indigo-400">${s.rfiProg}</td>
+            <td class="py-2 px-3 text-center tabular-nums font-bold text-rose-600 dark:text-rose-400">${s.rfiDelay}</td>
+            <td class="py-2 px-3 text-center tabular-nums font-bold text-amber-600 dark:text-amber-400">${s.tmnNew}</td>
+          </tr>`).join('');
+
+      const filtered = allItems.filter(item => {
+        if (rekapMode === 'done') return item.type === 'RFI' && item.statusPlain === 'Done';
+        if (rekapMode === 'open') return item.type === 'RFI' && item.statusPlain !== 'Done';
+        if (rekapMode === 'temuan') return item.type === 'Temuan';
+        return true;
+      });
+
+      document.getElementById('rekapDetailCountHint').textContent = `${filtered.length} dari ${allItems.length} item`;
+      document.getElementById('rekapDetailBody').innerHTML = !filtered.length
+        ? `<tr><td colspan="10" class="py-10 text-center text-slate-400 text-xs">Belum ada data pada tanggal entri <strong>${escapeHtml(targetDate)}</strong> untuk filter ini. Coba klik <strong>Tanggal Terbaru Data</strong> atau pilih tanggal lain.</td></tr>`
+        : filtered.map((item, idx) => `<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50 align-top">
+            <td class="py-2.5 px-3 text-center font-bold text-slate-400 tabular-nums">${idx + 1}</td>
+            <td class="py-2.5 px-3 whitespace-nowrap"><span class="inline-flex px-2 py-0.5 rounded text-[10px] font-bold ${item.type === 'RFI' ? 'bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300' : 'bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-300'}">${item.type}</span></td>
+            <td class="py-2.5 px-3 whitespace-nowrap">${getDisciplineBadgeHtml(item.discipline)}</td>
+            <td class="py-2.5 px-3 font-semibold text-slate-700 dark:text-slate-200 whitespace-nowrap">${escapeHtml(item.refNo)}</td>
+            <td class="py-2.5 px-3 text-slate-700 dark:text-slate-300">${escapeHtml(item.subcon)}</td>
+            <td class="py-2.5 px-3 text-slate-700 dark:text-slate-300">${escapeHtml(item.areaLoc)}</td>
+            <td class="py-2.5 px-3 text-slate-800 dark:text-slate-100">${formatElevationHtml(item.desc)}</td>
+            <td class="py-2.5 px-3 whitespace-nowrap">${item.statusHtml}</td>
+            <td class="py-2.5 px-3 whitespace-nowrap font-medium text-slate-700 dark:text-slate-300 tabular-nums">${escapeHtml(item.entryDate)}</td>
+            <td class="py-2.5 px-3 text-slate-600 dark:text-slate-300">${escapeHtml(item.notes)}</td>
+          </tr>`).join('');
+    }
+
+    function copyRekapWhatsapp() {
+      ensureRekapDateInitialized();
+      const targetDate = rekapSelectedDate;
+      const items = buildRekapDataForDate(targetDate);
+      const rfiItems = items.filter(x => x.type === 'RFI');
+      const rfiDone = rfiItems.filter(x => x.statusPlain === 'Done');
+      const rfiOpen = rfiItems.filter(x => x.statusPlain !== 'Done');
+      const temuanItems = items.filter(x => x.type === 'Temuan');
+
+      const lines = [
+        `*REKAP PEKERJAAN HARIAN QC — ${targetDate}*`,
+        `• RFI Masuk: ${rfiItems.length} (Done: ${rfiDone.length} | Progress/Delay: ${rfiOpen.length})`,
+        `• Temuan Masuk: ${temuanItems.length}`,
+        ''
+      ];
+      if (rfiItems.length) {
+        lines.push('*Daftar RFI:*');
+        rfiItems.slice(0, 20).forEach((x, i) => lines.push(`${i + 1}. [${x.discipline}] ${x.refNo} (${x.subcon}) - ${x.statusPlain}: ${x.desc}`));
+        if (rfiItems.length > 20) lines.push(`...dan ${rfiItems.length - 20} RFI lainnya.`);
+        lines.push('');
+      }
+      if (temuanItems.length) {
+        lines.push('*Daftar Temuan:*');
+        temuanItems.slice(0, 15).forEach((x, i) => lines.push(`${i + 1}. [${x.discipline}] ${x.refNo} (${x.areaLoc}) - ${x.statusPlain}: ${x.desc}`));
+        if (temuanItems.length > 15) lines.push(`...dan ${temuanItems.length - 15} temuan lainnya.`);
+      }
+      const text = lines.join('\n');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('Rekap harian berhasil disalin ke clipboard!')).catch(() => showToast('Gagal menyalin otomatis.'));
+      } else {
+        showToast('Clipboard tidak tersedia di browser ini.');
+      }
+    }
+
     /* ================= RENDERING ================= */
     function renderAll() {
       const dates = [...state.rfi.map(r => ({ts:parseDateToComparable(r.date),l:formatDisplayDate(r.date)})), ...state.temuan.map(t => ({ts:parseDateToComparable(t.tgl_temuan),l:formatDisplayDate(t.tgl_temuan)}))].filter(d=>d.ts>0).sort((a,b)=>a.ts-b.ts);
@@ -8092,6 +7645,7 @@ const SYNC_URL_INITIAL = "https://script.google.com/macros/s/AKfycbzel5Fci3R3xA4
       document.getElementById('kpiTemuanBreakdown').textContent = `${temuan.filter(x=>{const s=normalizeTemuanStatus(x.status); return s==='Belum dilakukan perbaikan'||s==='On Progress';}).length} Open/Prog • ${temuan.filter(x=>{const s=normalizeTemuanStatus(x.status); return s==='Sudah dilakukan perbaikan'||s==='Sudah dilakukan perbaikan dengan catatan';}).length} Closed`;
       document.getElementById('kpiTemuanDiscBreakdown').innerHTML = `<span class="text-blue-600 dark:text-blue-400">CV: ${tmnCv}</span><span class="text-amber-600 dark:text-amber-400">EL: ${tmnEl}</span><span class="text-teal-600 dark:text-teal-400">ME: ${tmnMe}</span>`;
 
+      renderRekapHarian();
       renderRfiTable();
       renderTemuanTable();
       renderCharts();
@@ -8430,7 +7984,7 @@ function readSheetAsObjects(ss, name, headers) {
   const cols = values[0];
   return values.slice(1).map(row => {
     const obj = {};
-    cols.forEach((c, idx) => { obj[c] = row[idx] !== undefined ? String(row[idx]) : ''; });
+    cols.forEach((c, idx) => { const v = row[idx]; obj[c] = v instanceof Date ? Utilities.formatDate(v, ss.getSpreadsheetTimeZone(), 'dd/MM/yyyy') : (v !== undefined ? String(v) : ''); });
     return obj;
   });
 }
@@ -8539,8 +8093,8 @@ function doPost(e) {
         const json = await res.json();
         if (!json.ok) throw new Error(json.error || 'Gagal membaca Spreadsheet');
         pushUndoSnapshot();
-        if (Array.isArray(json.rfi) && json.rfi.length) state.rfi = json.rfi;
-        if (Array.isArray(json.temuan) && json.temuan.length) state.temuan = json.temuan.map(migrateTemuanRecord);
+        if (Array.isArray(json.rfi) && json.rfi.length) state.rfi = json.rfi.map(r => ({ ...r, discipline: normalizeDiscipline(r.discipline, r.rfiNo), date: formatDisplayDate(r.date) }));
+        if (Array.isArray(json.temuan) && json.temuan.length) state.temuan = json.temuan.map(t => { const m = migrateTemuanRecord(t); m.tgl_temuan = formatDisplayDate(m.tgl_temuan); m.tgl_perbaikan = formatDisplayDate(m.tgl_perbaikan); return m; });
         if (json.master) {
           if (Array.isArray(json.master.rfiAreas)) state.rfiAreas = json.master.rfiAreas;
           if (Array.isArray(json.master.rfiSubcons)) state.rfiSubcons = json.master.rfiSubcons;
