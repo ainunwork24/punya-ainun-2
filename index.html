@@ -6260,7 +6260,11 @@ DOne MH-04 8/12/2026</td>
           <div class="flex flex-wrap items-center gap-2">
             <div class="flex items-center bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl overflow-hidden">
               <button onclick="shiftRekapDate(-1)" title="Hari Sebelumnya" class="px-2.5 py-1.5 text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">‹</button>
-              <input id="rekapDateInput" type="date" onchange="onRekapDateChange(this.value)" class="bg-transparent px-2 py-1.5 text-xs font-semibold text-slate-800 dark:text-slate-100 outline-none tabular-nums">
+              <input id="rekapDateInput" type="text" inputmode="numeric" maxlength="10" placeholder="DD/MM/YYYY" oninput="handleDateAutoPad(this)" onchange="onRekapDateTextChange(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();onRekapDateTextChange(this.value);}" class="w-24 bg-transparent px-2 py-1.5 text-xs font-semibold text-slate-800 dark:text-slate-100 outline-none tabular-nums text-center">
+              <div class="relative flex items-center border-l border-slate-200 dark:border-slate-700">
+                <button type="button" onclick="openRekapNativePicker()" title="Pilih Tanggal dari Kalender" class="px-2 py-1.5 text-xs text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">📅</button>
+                <input id="rekapNativeDatePicker" type="date" onchange="onRekapDateChange(this.value)" class="absolute right-0 bottom-0 opacity-0 w-0 h-0 pointer-events-none" tabindex="-1">
+              </div>
               <button onclick="shiftRekapDate(1)" title="Hari Berikutnya" class="px-2.5 py-1.5 text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">›</button>
             </div>
             <button onclick="setRekapDateToday()" class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition shadow-sm">Hari Ini</button>
@@ -7411,7 +7415,31 @@ const SYNC_URL_INITIAL = "https://script.google.com/macros/s/AKfycbzel5Fci3R3xA4
         rekapSelectedDate = hasToday ? today : getLatestDataDate();
       }
       const inp = document.getElementById('rekapDateInput');
-      if (inp) inp.value = ddmmyyyyToIso(rekapSelectedDate);
+      if (inp) inp.value = formatDisplayDate(rekapSelectedDate);
+      const picker = document.getElementById('rekapNativeDatePicker');
+      if (picker) picker.value = ddmmyyyyToIso(rekapSelectedDate);
+    }
+
+    function onRekapDateTextChange(rawVal) {
+      const formatted = formatDisplayDate(rawVal);
+      if (/^\d{2}\/\d{2}\/\d{4}$/.test(formatted)) {
+        rekapSelectedDate = formatted;
+        renderRekapHarian();
+      } else {
+        const inp = document.getElementById('rekapDateInput');
+        if (inp) inp.value = rekapSelectedDate;
+        showToast('Gunakan format tanggal DD/MM/YYYY (contoh: 15/12/2026).', 'warning');
+      }
+    }
+
+    function openRekapNativePicker() {
+      const picker = document.getElementById('rekapNativeDatePicker');
+      if (!picker) return;
+      picker.value = ddmmyyyyToIso(rekapSelectedDate);
+      if (typeof picker.showPicker === 'function') {
+        try { picker.showPicker(); return; } catch (e) {}
+      }
+      picker.click();
     }
 
     function onRekapDateChange(isoVal) {
